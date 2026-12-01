@@ -117,3 +117,5 @@ MIT -- see [LICENSE](LICENSE) for the full text.
 
 Copyright (c) 2026 John Winsome Munar. Original Author: John Winsome Munar. All derivative works must retain the
 [NOTICE](NOTICE) file's attribution. Not a fork of, or derived from, any other project's source.
+
+<sub>Note: An extra help. It does not replace a lifejacket, a PLB or AIS-MOB beacon, or the ship's man-overboard procedure.</sub>

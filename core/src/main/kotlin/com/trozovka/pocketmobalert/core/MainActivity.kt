@@ -140,6 +140,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun AppTabs(
     onStartCrewMode: () -> Unit,
@@ -151,7 +152,10 @@ private fun AppTabs(
     pairedCrewStore: PairedCrewStore,
     entitlementManager: EntitlementManager,
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) }
+    // The two modes sit side by side: tap a tab, or swipe left and right.
+    val pagerState = androidx.compose.foundation.pager.rememberPagerState(pageCount = { 2 })
+    val pagerScope = androidx.compose.runtime.rememberCoroutineScope()
+    val selectedTab = pagerState.currentPage
     val context = LocalContext.current
     val appLabel = remember { context.packageManager.getApplicationLabel(context.applicationInfo).toString() }
     val versionName = remember {
@@ -187,17 +191,28 @@ private fun AppTabs(
                 Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = Color.White)
             }
         }
+        // First thing on the screen: what the app is, in plain words.
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Man-overboard alarm with two phones", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text("The person going on deck carries one phone (Crew Mode). You keep the other (Watch Mode). If their signal is lost, your phone sounds an alarm and saves the time and position. No internet needed.")
+        }
         TabRow(selectedTabIndex = selectedTab, containerColor = TealBar, contentColor = Color.White) {
-            Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text("Crew Mode") })
-            Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }, text = { Text("Watch Mode") })
+            Tab(selected = selectedTab == 0, onClick = { pagerScope.launch { pagerState.animateScrollToPage(0) } }, text = { Text("Crew Mode") })
+            Tab(selected = selectedTab == 1, onClick = { pagerScope.launch { pagerState.animateScrollToPage(1) } }, text = { Text("Watch Mode") })
         }
         LicenseSection(entitlementManager)
-        when (selectedTab) {
-            0 -> CrewModeScreen(onStartCrewMode, onStopCrewMode)
-            1 -> WatchModeScreen(
-                onStartWatchMode, onStopWatchMode, onAcknowledge, onAcknowledgeRelay,
-                pairedCrewStore, entitlementManager,
-            )
+        androidx.compose.foundation.pager.HorizontalPager(
+            state = pagerState,
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier.fillMaxWidth().weight(1f),
+        ) { tab ->
+            when (tab) {
+                0 -> CrewModeScreen(onStartCrewMode, onStopCrewMode)
+                else -> WatchModeScreen(
+                    onStartWatchMode, onStopWatchMode, onAcknowledge, onAcknowledgeRelay,
+                    pairedCrewStore, entitlementManager,
+                )
+            }
         }
     }
 }
@@ -511,8 +526,7 @@ private fun DocumentationScreen(appLabel: String, versionName: String?, onClose:
         DocSection(
             "Before you rely on it",
             "Works best when you and your buddy work close together, within about 10-30 m (less behind steel). " +
-                "Steel decks and walls block Bluetooth. Walk around your ship once and check that the alarm does NOT go off where your buddy normally works. " +
-                "This app is an extra help only. It does not replace your lifejacket, PLB/AIS-MOB beacon, or the ship's man-overboard procedure.",
+                "Steel decks and walls block Bluetooth. Walk around your ship once and check that the alarm does NOT go off where your buddy normally works.",
         )
         DocSection(
             "If something does not work",
@@ -567,7 +581,8 @@ private fun SettingsScreen(appLabel: String, versionName: String?, onHowTo: () -
         Text("$appLabel v${versionName ?: "?"}")
         Text("Man-overboard alarm for two phones. Works offline: no account, no ads, nothing leaves your phone.")
         Text("Made by a Master Mariner for seafarers. Developer: John Winsome Munar.")
-        Text("An extra help only. It does not replace your lifejacket, PLB/AIS-MOB beacon or your ship's man-overboard procedure.")
+        // The one place the app carries this note.
+        Text("An extra help. It does not replace your lifejacket, PLB or AIS-MOB beacon, or the ship's man-overboard procedure.", fontSize = 11.sp, color = Color.Gray)
         Spacer(Modifier.height(8.dp))
     }
     }

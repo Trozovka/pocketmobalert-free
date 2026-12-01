@@ -13,3 +13,5 @@ Requires Android 8.0 or newer. Coming soon to Google Play; until then you instal
 For coders: open source (MIT), github.com/Trozovka/pocketmobalert-free
 
 Made by John Winsome Munar, Master Mariner.
+
+Note: An extra help. It does not replace a lifejacket, a PLB or AIS-MOB beacon, or the ship's man-overboard procedure.
