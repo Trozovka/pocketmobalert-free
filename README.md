@@ -1,5 +1,9 @@
 # PocketMOBAlert Free
 
+**Man-overboard alarm for two phones.** When a crew member must go out on an exposed deck, he takes one phone and you keep the other. If he goes into the water, his phone goes with him, the signal between the two phones is lost, and your phone sounds a loud alarm at once. It saves the time, and the position if the phone has one.
+
+**Why it matters.** A man overboard is often not seen. The minutes before someone notices decide whether he is found. This raises the alarm in seconds. It works by Bluetooth only: no internet, no SIM. Steel between the two phones shortens the range, so test it on your ship first.
+
 A man-overboard alarm that uses the crew's own phones. No extra hardware, no internet: two or more phones on
 the same boat watch each other over Bluetooth.
 
@@ -15,8 +19,7 @@ roles and they watch you.
 **Range:** works best when you and your buddy work close together, within about 10-30 m (less behind steel).
 Steel decks and walls block Bluetooth, so walk around your ship once to test it.
 
-**This is a free aid for small crews and day trips, not a replacement for a certified AIS personal locator
-beacon (PLB).** A phone is bigger and less waterproof than a PLB, and it only works if the person is carrying it.
+**Compared with a PLB.** A phone is bigger and less waterproof than a PLB, and it only works if the person is carrying it.
 A PLB costs USD 250-600 per person; with this app, protecting one more crew member costs nothing, because
 everyone already has a phone.
 
