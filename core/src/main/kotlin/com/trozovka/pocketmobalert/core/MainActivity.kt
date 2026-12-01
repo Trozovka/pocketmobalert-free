@@ -193,8 +193,9 @@ private fun AppTabs(
         }
         // First thing on the screen: what the app is, in plain words.
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Man-overboard alarm with two phones", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Text("The person going on deck carries one phone (Crew Mode). You keep the other (Watch Mode). If their signal is lost, your phone sounds an alarm and saves the time and position. No internet needed.")
+            Text("Man-overboard alarm for two phones", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text("When a crew member must go out on an exposed deck, he takes one phone (Crew Mode) and you keep the other (Watch Mode). If he goes into the water, his phone goes with him, the signal is lost, and your phone sounds a loud alarm at once.")
+            Text("Why: a man overboard is often not seen. This raises the alarm in seconds. Bluetooth only, no internet. Steel between the phones shortens the range: test it on your ship first.", fontSize = 13.sp)
         }
         TabRow(selectedTabIndex = selectedTab, containerColor = TealBar, contentColor = Color.White) {
             Tab(selected = selectedTab == 0, onClick = { pagerScope.launch { pagerState.animateScrollToPage(0) } }, text = { Text("Crew Mode") })
