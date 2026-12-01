@@ -23,17 +23,21 @@ everyone already has a phone.
 **The alarm never needs internet.** Detection and alarm run only over Bluetooth. The free version does not even
 ask for internet permission, so having no signal on deck makes no difference.
 
-Made by **[Trozovka](https://github.com/Trozovka) (John Winsome Munar)**, Master Mariner.
+Made by **John Winsome Munar**, Master Mariner ([github.com/Trozovka](https://github.com/Trozovka)).
 
 Keywords: man overboard, MOB alarm, crew overboard, Bluetooth, BLE, safety, PLB alternative, offline, Android, boat, ship, seafarers.
 
-## Screenshots
+---
+
+## For seafarers
+
+### Screenshots
 
 | Crew Mode | Watch Mode |
 |---|---|
 | ![Crew Mode](gumroad-assets/01_free_crew_mode.png) | ![Watch Mode](gumroad-assets/02_free_watch_mode.png) |
 
-## What it does
+### What it does
 
 - **Crew mode:** sends the Bluetooth signal with the screen off (tested over 65 seconds screen-off on real phones).
 - **Watch mode:** listens all the time. Pairing is simple: bring the phone close and give it a name
@@ -45,7 +49,7 @@ Keywords: man overboard, MOB alarm, crew overboard, Bluetooth, BLE, safety, PLB 
 - Saves the GPS position and time the moment the alarm goes off. Free keeps the latest alert.
 - Free forever, no time limit: the full alarm, for up to 2 paired crew phones.
 
-## Install (no building needed)
+### Install (no building needed)
 
 Coming soon to Google Play. Until then, install the APK:
 
@@ -55,7 +59,7 @@ Coming soon to Google Play. Until then, install the APK:
    for apps installed outside Google Play.
 3. Allow Bluetooth, location and notifications, and allow the battery exemption when asked.
 
-## How to use it: run both modes on every phone
+### How to use it: run both modes on every phone
 
 Crew mode and Watch mode work separately and can run together. For two or more people to protect each other,
 **every phone should run both modes**: each phone sends its own signal *and* watches for the others. If one
@@ -65,7 +69,7 @@ phone only sends and another only watches, only the sending person is protected.
 2. On each phone, open **Watch mode**, bring the other phones close one by one and name them.
 3. Keep the phones with the crew. If one goes out of range, the watching phones sound the alarm.
 
-## Pro version
+### Pro version
 
 **PocketMOBAlert Pro** adds unlimited paired crew, full alert history, and an optional "MOB" waypoint sent to
 OpenCPN. Price and download: **[trozovka.gumroad.com/l/pocketmobalert-pro](https://trozovka.gumroad.com/l/pocketmobalert-pro)**.
