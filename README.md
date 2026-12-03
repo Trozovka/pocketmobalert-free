@@ -26,7 +26,7 @@ everyone already has a phone.
 **The alarm never needs internet.** Detection and alarm run only over Bluetooth. The free version does not even
 ask for internet permission, so having no signal on deck makes no difference.
 
-Made by **John Winsome Munar**, Master Mariner ([github.com/Trozovka](https://github.com/Trozovka)).
+Made by **John Winsome Munar**, Master Mariner ([captainmunar.com](https://captainmunar.com) · [GitHub](https://github.com/Trozovka)).
 
 Keywords: man overboard, MOB alarm, crew overboard, Bluetooth, BLE, safety, PLB alternative, offline, Android, boat, ship, seafarers.
 

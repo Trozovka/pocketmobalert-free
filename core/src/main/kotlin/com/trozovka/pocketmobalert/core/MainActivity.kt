@@ -582,6 +582,7 @@ private fun SettingsScreen(appLabel: String, versionName: String?, onHowTo: () -
         Text("$appLabel v${versionName ?: "?"}")
         Text("Man-overboard alarm for two phones. Works offline: no account, no ads, nothing leaves your phone.")
         Text("Made by a Master Mariner for seafarers. Developer: John Winsome Munar.")
+        Text("Website: captainmunar.com\nGitHub: github.com/Trozovka")
         // The one place the app carries this note.
         Text("An extra help. It does not replace your lifejacket, PLB or AIS-MOB beacon, or the ship's man-overboard procedure.", fontSize = 11.sp, color = Color.Gray)
         Spacer(Modifier.height(8.dp))
