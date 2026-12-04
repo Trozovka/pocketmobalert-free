@@ -183,13 +183,21 @@ private fun AppTabs(
 
     Column {
         // Teal top bar (behind the status bar too): app name, version, Settings gear.
-        Box(modifier = Modifier.fillMaxWidth().background(TealBar).statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp)) {
-            Column(
-                modifier = Modifier.align(Alignment.Center),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(appLabel, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Text("v${versionName ?: "?"}", fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f))
+        Box(modifier = Modifier.fillMaxWidth().background(TealBar).statusBarsPadding().padding(horizontal = 8.dp, vertical = if (isWideScreen()) 0.dp else 6.dp)) {
+            if (isWideScreen()) {
+                // sideways there is little height: name and version on one line
+                Row(modifier = Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
+                    Text(appLabel, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("  v${versionName ?: "?"}", fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f))
+                }
+            } else {
+                Column(
+                    modifier = Modifier.align(Alignment.Center),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(appLabel, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("v${versionName ?: "?"}", fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f))
+                }
             }
             IconButton(onClick = { page = 1 }, modifier = Modifier.align(Alignment.CenterEnd)) {
                 Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = Color.White)
@@ -199,7 +207,7 @@ private fun AppTabs(
         val about: @Composable () -> Unit = {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Man-overboard alarm for two phones", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Text("When a crew member must go out on an exposed deck, he takes one phone (Crew Mode) and you keep the other (Watch Mode). If he goes into the water, his phone goes with him, the signal is lost, and your phone sounds a loud alarm at once.")
+                Text("When a crew member must go out on an exposed deck, he takes one phone (Crew Mode) and you keep the other (Watch Mode). If he goes into the water, his phone goes with him, the signal is lost, and your phone sounds a loud alarm at once.", fontSize = if (isWideScreen()) 14.sp else 16.sp)
                 Text("Why: a man overboard is often not seen. This raises the alarm in seconds. Bluetooth only, no internet. Steel between the phones shortens the range: test it on your ship first.", fontSize = 13.sp)
             }
         }
@@ -243,6 +251,13 @@ private fun AppTabs(
             modes(Modifier.fillMaxWidth().weight(1f))
         }
     }
+}
+
+/** Start and Stop: one under the other on an upright phone, side by side on a sideways one. */
+@Composable
+private fun StartStop(wide: Boolean, buttons: @Composable () -> Unit) {
+    if (wide) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { buttons() }
+    else Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { buttons() }
 }
 
 /** True when the phone is held sideways (or the screen is wide): the main page is then split in two. */
@@ -298,11 +313,13 @@ private fun CrewModeScreen(onStartCrewMode: () -> Unit, onStopCrewMode: () -> Un
     var lastTap by remember { mutableStateOf<String?>(null) }
     val sending = status == MobAlertBeaconService.BeaconStatus.Advertising
 
+    val wide = isWideScreen()
+    val intro = "Use Crew Mode on the phone of the person going out on deck. It sends a small Bluetooth signal. Your buddy's phone (Watch Mode) listens for it."
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize().padding(if (wide) 12.dp else 24.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(if (wide) 8.dp else 16.dp),
     ) {
-        Text("Use Crew Mode on the phone of the person going out on deck. It sends a small Bluetooth signal. Your buddy's phone (Watch Mode) listens for it.")
+        if (!wide) Text(intro)
         Text(
             when (val st = status) {
                 MobAlertBeaconService.BeaconStatus.Stopped -> "Crew Mode: OFF"
@@ -312,9 +329,13 @@ private fun CrewModeScreen(onStartCrewMode: () -> Unit, onStopCrewMode: () -> Un
             fontWeight = FontWeight.Bold,
         )
         if (sending) deviceId?.let { Text("This phone's ID: $it (your buddy sees this ID when pairing)") }
-        Button(enabled = !sending, onClick = { lastTap = "Start tapped at ${nowText()}"; onStartCrewMode() }) { Text("Start Crew Mode") }
-        Button(enabled = sending, colors = ButtonDefaults.buttonColors(containerColor = Orange), onClick = { lastTap = "Stop tapped at ${nowText()}"; onStopCrewMode() }) { Text("Stop Crew Mode") }
+        // Sideways the two buttons sit side by side, so they show without scrolling.
+        StartStop(wide) {
+            Button(enabled = !sending, onClick = { lastTap = "Start tapped at ${nowText()}"; onStartCrewMode() }) { Text(if (wide) "Start" else "Start Crew Mode") }
+            Button(enabled = sending, colors = ButtonDefaults.buttonColors(containerColor = Orange), onClick = { lastTap = "Stop tapped at ${nowText()}"; onStopCrewMode() }) { Text(if (wide) "Stop" else "Stop Crew Mode") }
+        }
         lastTap?.let { Text(it) }
+        if (wide) Text(intro, fontSize = 13.sp)
     }
 }
 
@@ -362,11 +383,13 @@ private fun WatchModeScreen(
     // overflow the screen height -- without scroll support, content below the fold (e.g. the
     // OpenCPN section) becomes completely unreachable, not just visually cut off. Caught during
     // manual on-device testing, not by inspection.
+    val wide = isWideScreen()
+    val intro = "Use Watch Mode on your own phone. It listens for your buddy's Crew Mode signal and sounds the alarm if the signal is lost."
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxSize().padding(if (wide) 12.dp else 24.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(if (wide) 8.dp else 12.dp),
     ) {
-        Text("Use Watch Mode on your own phone. It listens for your buddy's Crew Mode signal and sounds the alarm if the signal is lost.")
+        if (!wide) Text(intro)
         Text(
             when {
                 running -> "Watch Mode: ON, listening"
@@ -375,9 +398,12 @@ private fun WatchModeScreen(
             },
             fontWeight = FontWeight.Bold,
         )
-        Button(enabled = !running, onClick = { lastTap = "Start tapped at ${nowText()}"; onStartWatchMode() }) { Text("Start Watch Mode") }
-        Button(enabled = running, colors = ButtonDefaults.buttonColors(containerColor = Orange), onClick = { lastTap = "Stop tapped at ${nowText()}"; onStopWatchMode() }) { Text("Stop Watch Mode") }
+        StartStop(wide) {
+            Button(enabled = !running, onClick = { lastTap = "Start tapped at ${nowText()}"; onStartWatchMode() }) { Text(if (wide) "Start" else "Start Watch Mode") }
+            Button(enabled = running, colors = ButtonDefaults.buttonColors(containerColor = Orange), onClick = { lastTap = "Stop tapped at ${nowText()}"; onStopWatchMode() }) { Text(if (wide) "Stop" else "Stop Watch Mode") }
+        }
         lastTap?.let { Text(it) }
+        if (wide) Text(intro, fontSize = 13.sp)
 
         if (relayedAlertActive) {
             Text("ALARM relayed from another Watch device -- a paired crew member may be overboard.", color = Orange, fontWeight = FontWeight.Bold)
