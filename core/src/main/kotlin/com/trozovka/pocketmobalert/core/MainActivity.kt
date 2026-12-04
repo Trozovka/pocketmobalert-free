@@ -19,12 +19,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -105,7 +109,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             TrozovkaTheme {
                 Scaffold(containerColor = Slate, contentWindowInsets = WindowInsets(0)) { padding ->
-                    Column(modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding()) {
+                    Column(modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding().sideCutoutPadding()) {
                         AppTabs(
                             onStartCrewMode = {
                                 pendingServiceToStart = { startService(Intent(this@MainActivity, MobAlertBeaconService::class.java)) }
@@ -192,30 +196,60 @@ private fun AppTabs(
             }
         }
         // First thing on the screen: what the app is, in plain words.
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Man-overboard alarm for two phones", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Text("When a crew member must go out on an exposed deck, he takes one phone (Crew Mode) and you keep the other (Watch Mode). If he goes into the water, his phone goes with him, the signal is lost, and your phone sounds a loud alarm at once.")
-            Text("Why: a man overboard is often not seen. This raises the alarm in seconds. Bluetooth only, no internet. Steel between the phones shortens the range: test it on your ship first.", fontSize = 13.sp)
-        }
-        TabRow(selectedTabIndex = selectedTab, containerColor = TealBar, contentColor = Color.White) {
-            Tab(selected = selectedTab == 0, onClick = { pagerScope.launch { pagerState.animateScrollToPage(0) } }, text = { Text("Crew Mode") })
-            Tab(selected = selectedTab == 1, onClick = { pagerScope.launch { pagerState.animateScrollToPage(1) } }, text = { Text("Watch Mode") })
-        }
-        LicenseSection(entitlementManager)
-        androidx.compose.foundation.pager.HorizontalPager(
-            state = pagerState,
-            verticalAlignment = Alignment.Top,
-            modifier = Modifier.fillMaxWidth().weight(1f),
-        ) { tab ->
-            when (tab) {
-                0 -> CrewModeScreen(onStartCrewMode, onStopCrewMode)
-                else -> WatchModeScreen(
-                    onStartWatchMode, onStopWatchMode, onAcknowledge, onAcknowledgeRelay,
-                    pairedCrewStore, entitlementManager,
-                )
+        val about: @Composable () -> Unit = {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Man-overboard alarm for two phones", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text("When a crew member must go out on an exposed deck, he takes one phone (Crew Mode) and you keep the other (Watch Mode). If he goes into the water, his phone goes with him, the signal is lost, and your phone sounds a loud alarm at once.")
+                Text("Why: a man overboard is often not seen. This raises the alarm in seconds. Bluetooth only, no internet. Steel between the phones shortens the range: test it on your ship first.", fontSize = 13.sp)
             }
         }
+        val tabs: @Composable () -> Unit = {
+            TabRow(selectedTabIndex = selectedTab, containerColor = TealBar, contentColor = Color.White) {
+                Tab(selected = selectedTab == 0, onClick = { pagerScope.launch { pagerState.animateScrollToPage(0) } }, text = { Text("Crew Mode") })
+                Tab(selected = selectedTab == 1, onClick = { pagerScope.launch { pagerState.animateScrollToPage(1) } }, text = { Text("Watch Mode") })
+            }
+        }
+        val modes: @Composable (Modifier) -> Unit = { m ->
+            androidx.compose.foundation.pager.HorizontalPager(
+                state = pagerState,
+                verticalAlignment = Alignment.Top,
+                modifier = m,
+            ) { tab ->
+                when (tab) {
+                    0 -> CrewModeScreen(onStartCrewMode, onStopCrewMode)
+                    else -> WatchModeScreen(
+                        onStartWatchMode, onStopWatchMode, onAcknowledge, onAcknowledgeRelay,
+                        pairedCrewStore, entitlementManager,
+                    )
+                }
+            }
+        }
+        if (isWideScreen()) {
+            // Phone held sideways: the words on the left, the two modes with their buttons on the right.
+            Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    about()
+                    LicenseSection(entitlementManager)
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    tabs()
+                    modes(Modifier.fillMaxWidth().weight(1f))
+                }
+            }
+        } else {
+            about()
+            tabs()
+            LicenseSection(entitlementManager)
+            modes(Modifier.fillMaxWidth().weight(1f))
+        }
     }
+}
+
+/** True when the phone is held sideways (or the screen is wide): the main page is then split in two. */
+@Composable
+private fun isWideScreen(): Boolean {
+    val c = androidx.compose.ui.platform.LocalConfiguration.current
+    return c.screenWidthDp > c.screenHeightDp && c.screenWidthDp >= 560
 }
 
 @Composable
@@ -496,7 +530,7 @@ private fun DocumentationScreen(appLabel: String, versionName: String?, onClose:
     Column(modifier = Modifier.fillMaxSize()) {
     ScreenBar("How to use", onClose)
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
+        modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         DocSection(
@@ -573,7 +607,7 @@ private fun SettingsScreen(appLabel: String, versionName: String?, onHowTo: () -
     Column(modifier = Modifier.fillMaxSize()) {
     ScreenBar("Settings", onClose)
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
+        modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SettingsRow("How to use", "Step by step, in simple English", onHowTo)
@@ -597,3 +631,11 @@ private fun SettingsRow(title: String, subtitle: String, onClick: () -> Unit) {
         Text(subtitle, fontSize = 13.sp)
     }
 }
+
+/** Keeps the page clear of the camera cut-out when the phone is held sideways. The top is left alone. */
+@Composable
+private fun Modifier.sideCutoutPadding(): Modifier = this.then(
+    Modifier.windowInsetsPadding(
+        androidx.compose.foundation.layout.WindowInsets.displayCutout.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal),
+    ),
+)
