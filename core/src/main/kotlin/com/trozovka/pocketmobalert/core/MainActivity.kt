@@ -290,7 +290,7 @@ private fun LicenseSection(entitlementManager: EntitlementManager) {
             OutlinedTextField(
                 value = keyText,
                 onValueChange = { keyOverride = it },
-                label = { Text("Gumroad license key") },
+                label = { Text("Licence key") },
             )
         }
         Button(onClick = {
