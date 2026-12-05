@@ -269,8 +269,8 @@ private fun isWideScreen(): Boolean {
 
 @Composable
 private fun LicenseSection(entitlementManager: EntitlementManager) {
-    // Free tier has no license concept at all -- entitlementManager.licenseStatusMessage()
-    // returns null and this section renders nothing, rather than an empty/irrelevant box.
+    // The direct-download build has no Pro unlock -- entitlementManager.licenseStatusMessage()
+    // returns null and this section renders nothing, rather than an empty box.
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var keyOverride by remember { mutableStateOf<String?>(null) }
     var actionMessage by remember { mutableStateOf<String?>(null) }

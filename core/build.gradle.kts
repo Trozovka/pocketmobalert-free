@@ -6,8 +6,9 @@ plugins {
 }
 
 // Shared core: BLE beacon/scan services, pairing, alarm, local alert log, and all Compose UI.
-// Free-vs-paid is a single EntitlementManager implementation swapped in by whichever :app module
-// hosts this, not a fork -- the Pro repo depends on this module rather than copying it.
+// Free-vs-Pro is a single EntitlementManager implementation swapped in by whichever app module
+// hosts this, not a fork -- the Google Play build (:play) and the direct-download build (:app)
+// both depend on this module rather than copying it.
 android {
     namespace = "com.trozovka.pocketmobalert.core"
     compileSdk = 34
