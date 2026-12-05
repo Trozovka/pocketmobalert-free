@@ -575,6 +575,7 @@ private fun DocumentationScreen(appLabel: String, versionName: String?, onClose:
             "Crew Mode = the phone of the person going out on deck (in the pocket).\n" +
                 "Watch Mode = the phone of the buddy who stays and listens for the alarm.",
         )
+        TwoPhonesDiagram()
         DocSection(
             "Step by step",
             "1. Buddy's phone: open the app, tab Crew Mode, tap Start Crew Mode. It shows ON.\n" +
